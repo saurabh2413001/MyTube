@@ -1,0 +1,23 @@
+{
+  "name": "mytube",
+  "version": "1.0.0",
+  "description": "this is a website backend which some mateches to youtube",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saurabh2413001/MyTube.git"
+  },
+  "keywords": [
+    "Saurabh",
+    "Bhati"
+  ],
+  "author": "Saurabh Kumar",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/saurabh2413001/MyTube/issues"
+  },
+  "homepage": "https://github.com/saurabh2413001/MyTube#readme"
+}
