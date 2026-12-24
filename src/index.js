@@ -7,7 +7,15 @@ dotenv.config({
     path: "/.env"
 })
 
-connectDB();
+connectDB()
+.then(() => {
+    app.listen(process.env.PORT || 8000, () => {
+        console.log(`DB is listen on port ${process.env.PORT}`);
+    })
+})
+.catch(() => {
+    console.log("DataBase Error");
+})
 
 // ( async () => {
 
