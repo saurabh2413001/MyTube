@@ -11,7 +11,12 @@ class apiError extends Error{
         this.errors = error;
 
         if(statck){
-
+            this.statck = statck;
+        }
+        else{
+            Error.captureStackTrace(this,this.constructer);
         }
     }
 }
+
+export {apiError}
