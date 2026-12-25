@@ -1,7 +1,7 @@
 class apiError extends Error{
     constructer(statuscode,
         message = "Something went wrong",
-        statck ="",
+        stack ="",
         error = []){
         super(message)
         this.statuscode = statuscode;
@@ -10,8 +10,8 @@ class apiError extends Error{
         this.message = message;
         this.errors = error;
 
-        if(statck){
-            this.statck = statck;
+        if(stack){
+            this.stack = stack;
         }
         else{
             Error.captureStackTrace(this,this.constructer);
