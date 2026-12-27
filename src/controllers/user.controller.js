@@ -2,6 +2,7 @@ import {asyncHandler} from '../utils/asyncHandler.js'
 import {apiError} from '../utils/apiError.js'
 import {uploadOnClodinary} from '../utils/cloudinary.js'
 import { apiResponse } from '../utils/apiResponse.js';
+import {User} from "../models/user.model.js";
 
 const registerUser = asyncHandler( async (req,res) => {
     //get user details from frontend
@@ -18,20 +19,12 @@ const registerUser = asyncHandler( async (req,res) => {
     const {username, email, fullName, password} = req.body
     console.log("Email: ",email);
 
-    if(fullName===""){
-        throw new apiError(400,"fullName should be not empty");
+    if ([fullName, email, username, password].some(
+        (field) => typeof field !== "string" || field.trim() === ""
+    )) {
+        throw new apiError(400, "All fields are required");
     }
-    if(email===""){
-        throw new apiError(400,"email should be not empty");
-    }
-    if(username===""){
-        throw new apiError(400,"username should be not empty");
-    }
-    if(password===""){
-        throw new apiError(400,"password should be not empty");
-    }
-
-    const exist = User.findOne({
+    const exist = await User.findOne({
         $or: [{username},{email}] 
     })
 
@@ -39,10 +32,10 @@ const registerUser = asyncHandler( async (req,res) => {
         throw new apiError(409, "user with this username and email is already exist");
     }
 
-    const avatarlocalPath = req.files?.avatar[0]?.path;
-    const coverImagelocalPath = req.files?.coverImage[0]?.path;
+    const avatarlocalPath = req.files?.avatar?.[0]?.path;
+    const coverImagelocalPath = req.files?.coverImage?.[0]?.path;
     if(!avatarlocalPath){
-        throw new apiError(402,"Avaatar file is required");
+        throw new apiError(402,"Avatar file is required");
     }
 
     const avatar = await uploadOnClodinary(avatarlocalPath);
@@ -58,7 +51,7 @@ const registerUser = asyncHandler( async (req,res) => {
     const user = await User.create({
         fullName,
         avatar: avatar.url,
-        coverImage: coverImage?.url || "",
+        coverImage: coverImage?.url,
         email,
         password,
         username: username.toLowerCase(),
@@ -69,11 +62,11 @@ const registerUser = asyncHandler( async (req,res) => {
     );
 
     if(!createdUser){
-        apiError(500,"Something went wrong");
+       throw new apiError(500,"Something went wrong");
     }
 
     return res.status(201).json(
-        new apiRespinse(200,createdUser,"user registered successfully")
+        new apiResponse(200,createdUser,"user registered successfully")
 
     )
 
