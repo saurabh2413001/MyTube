@@ -9,18 +9,32 @@ import fs from 'fs';
     });
     
  const uploadOnClodinary = async (localFilePath) => {
+    if (!localFilePath) return null;
+
     try {
-        if(!localFilePath) return;
-        cloudinary.uploader.upload(localFilePath,{
-            resource_type: auto
+        console.log("Uploading to Cloudinary:", localFilePath);
+
+        const response = await cloudinary.uploader.upload(localFilePath, {
+            resource_type: "auto"
         });
-        console.log('file is uploaded on clodinary',response.url);
+
+        console.log("Cloudinary Response:", response);
+
+        if (fs.existsSync(localFilePath)) {
+            fs.unlinkSync(localFilePath);
+        }
+
         return response;
+
     } catch (error) {
-        fs.unlinkSync(localFilePath)
-        //it remove locally save filed
+        console.error("ACTUAL CLOUDINARY ERROR:", error);
+
+        if (fs.existsSync(localFilePath)) {
+            fs.unlinkSync(localFilePath);
+        }
+
         return null;
     }
- }
+};
 
  export {uploadOnClodinary}
