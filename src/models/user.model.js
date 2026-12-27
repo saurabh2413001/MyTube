@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
         index: true
     },
 
-    avtar: {
+    avatar: {
         type: String, // cloudnairy url
         required: true,
     },
