@@ -4,6 +4,20 @@ import { uploadOnClodinary } from '../utils/cloudinary.js';
 import { apiResponse } from '../utils/apiResponse.js';
 import { User } from '../models/user.model.js';
 
+//genrate access and refresh token and send it to user in cookies
+        const generateAccessAndRefreshToken = async (userId)=>{
+            try {
+                const user = await User.findById(userId);
+                const accessToken = user.generateAccessToken();
+                const refreshToken = user.generateRefreshToken();
+                user.refreshToken = refreshToken;
+                await user.save({validBeforeSave : false});
+                return {accessToken, refreshToken};
+            } catch (error) {
+                throw new apiError(500, "Something went wrong");
+            }
+        }
+
 const registerUser = asyncHandler(async (req, res) => {
 
     // Get user details
@@ -95,11 +109,41 @@ const loginUser = asyncHandler(async (req, res) => {
         }
 
         //verify user details username or email
-        User.findOne({email})
+        const user = await User.findOne({
+            $or: [{username}, {email}]
+        })
+        if(!user){
+            throw new apiError(404,"User does not exist");
+        }
+
         //verify password
+        const isPasswordValid = await user.isPasswordCorrect(password);
+        if(!isPasswordValid){
+            throw new apiError(401,"password is not correct");
+        }
+
         //genrate access and refresh token and send it to user in cookies
+        const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id);
+        const loggedinUser = await User.findById(user._id).
+        select("-password -refreshToken")
+
         //if everything is good then login
         //otherwise send message that account is not exist
+        const options = {
+            httpOnly: true,
+            secure: true
+        }
+
+        return res
+        .status(200)
+        .cookie("accessToken",accessToken,options)
+        .cookie("refreshToken",refreshToken,options)
+        .json(
+            new apiResponse(200,{
+                user: loggedinUser,accessToken,refreshToken,
+                "User logged in successfully"
+            })            
+        )
 })
 
 export { registerUser,
