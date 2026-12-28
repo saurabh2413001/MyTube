@@ -11,9 +11,10 @@ import { User } from '../models/user.model.js';
                 const accessToken = user.generateAccessToken();
                 const refreshToken = user.generateRefreshToken();
                 user.refreshToken = refreshToken;
-                await user.save({validBeforeSave : false});
+                await user.save({validateBeforeSave : false});
                 return {accessToken, refreshToken};
             } catch (error) {
+                console.log("ACTUAL ERROR:", error);
                 throw new apiError(500, "Something went wrong");
             }
         }
