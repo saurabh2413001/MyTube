@@ -141,8 +141,9 @@ const loginUser = asyncHandler(async (req, res) => {
         .json(
             new apiResponse(200,{
                 user: loggedinUser,accessToken,refreshToken,
+                },
                 "User logged in successfully"
-            })            
+            )            
         )
 })
 
