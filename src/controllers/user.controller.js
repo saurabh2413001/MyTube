@@ -150,10 +150,10 @@ const loginUser = asyncHandler(async (req, res) => {
 
 const logoutUser = asyncHandler(async (req, res) => {
     //delete cookies
-    User.findByIdAndUpdate(
+    await User.findByIdAndUpdate(
         req.user._id,
         {
-            $set: {
+            $unset: {
                 refreshToken: undefined
             }
         },
@@ -170,8 +170,8 @@ const logoutUser = asyncHandler(async (req, res) => {
     // delete accessToken and refreshToken
     return res
     .status(200)
-    .clearCookie("accessToken", accessToken, options)
-    .clearCookie("refreshToken", refresshToken, options)
+    .clearCookie("accessToken", options)
+    .clearCookie("refresshToken", options)
     .json(
         new apiResponse(
             200,

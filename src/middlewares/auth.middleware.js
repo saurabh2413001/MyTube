@@ -5,15 +5,15 @@ import { User } from "../models/user.model.js";
 
 
 
-export const verifyJWT = asyncHandler(async (req, res, nexr) => {
+export const verifyJWT = asyncHandler(async (req, res, next) => {
     try {
-        const token = req.cookies?.accessToken || req.header("Autherization")?.replace("Bearer ","")
+        const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ","")
         if(!token){
-            throw new apiError(400, "Unautherize request");
+            throw new apiError(400, "Unauthorize request");
         }
     
-        const decodedToken = await jwt.verify(token, proccess.env.ACCESS_TOKEN_SECRET)
-        const user = await findById(decodedToken?._id)
+        const decodedToken = await jwt.verify(token, process.env.ACCESS_TOKEN_SECRET)
+        const user = await User.findById(decodedToken?._id)
         .select("-password -refreshToken")
         if(!user){
             throw new apiError(400,"Invalid Access Token");
