@@ -104,7 +104,7 @@ const loginUser = asyncHandler(async (req, res) => {
         const {email, username, password} = req.body
 
         //find user
-        if(!username || !email){
+        if(!username && !email){
             throw new apiError(401, "Enter your Email or Username")
         }
 
@@ -145,8 +145,43 @@ const loginUser = asyncHandler(async (req, res) => {
                 "User logged in successfully"
             )            
         )
+});
+
+const logoutUser = asyncHandler(async (req, res) => {
+    //delete cookies
+    User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $set: {
+                refreshToken: undefined
+            }
+        },
+        {
+            new: true
+        }
+    )
+
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+
+    // delete accessToken and refreshToken
+    return res
+    .status(200)
+    .clearCookie("accessToken", accessToken, options)
+    .clearCookie("refreshToken", refresshToken, options)
+    .json(
+        new apiResponse(
+            200,
+            {},
+            "User loggedout successfully"
+        )
+    )
+
 })
 
 export { registerUser,
     loginUser,
+    logoutUser,
  };
