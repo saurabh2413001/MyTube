@@ -85,4 +85,23 @@ const registerUser = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerUser };
+const loginUser = asyncHandler(async (req, res) => {
+        //get user details req body -> data
+        const {email, username, password} = req.body
+
+        //find user
+        if(!username || !email){
+            throw new apiError(401, "Enter your Email or Username")
+        }
+
+        //verify user details username or email
+        User.findOne({email})
+        //verify password
+        //genrate access and refresh token and send it to user in cookies
+        //if everything is good then login
+        //otherwise send message that account is not exist
+})
+
+export { registerUser,
+    loginUser,
+ };
