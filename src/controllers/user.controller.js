@@ -296,7 +296,74 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
     )
 })
 
+const updateAvatar = asyncHandler(async (req, res) => {
+    const avatarLocalpath = req.file?.path
 
+    if(!avatarLocalpath){
+        throw new apiError(400, "Avatar file is missing")
+    }
+
+    const avatar = await uploadOnClodinary(avatarLocalpath)
+
+    if(!avatar.url){
+        throw new apiError(400, "Avatar file is missing")
+    }
+
+    const uaer = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                avatar: avatar.url
+            }
+        },
+        {new: true}
+    ).select("-password")
+
+    return res
+    status(200)
+    .json(
+        new apiResponse(
+            200,
+            user,
+            "Avatar is updated"
+        )
+    )
+})
+
+const updatCoverImage = asyncHandler(async (req, res) => {
+    const coverImageLocalPath = req.file?.path
+
+    if(!coverImageLocalPath){
+        throw new apiError(400, "Cover Image is missing")
+    }
+
+    const coverImage = await uploadOnClodinary(coverImageLocalPath)
+
+    if(!coverImage?.url){
+        throw new apiError(400, "Cover Image is required")
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                coverImage: coverImage.url
+            },
+        },
+        {new: true}
+    ).select("-password -refreshToken")
+    
+    return res
+    .status(200)
+    .json(
+        new apiResponse(
+            200,
+            user,
+            "coverImage updated Successfully"
+        )
+    )
+
+})
 
 export { registerUser,
     loginUser,
@@ -305,5 +372,6 @@ export { registerUser,
     changeCurrentPassword,
     getCurrentUser,
     updateAccountDetails,
-    
+    updateAvatar,
+
  };
