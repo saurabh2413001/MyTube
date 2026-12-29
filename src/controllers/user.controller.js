@@ -3,6 +3,7 @@ import { apiError } from '../utils/apiError.js';
 import { uploadOnClodinary } from '../utils/cloudinary.js';
 import { apiResponse } from '../utils/apiResponse.js';
 import { User } from '../models/user.model.js';
+import jwt from 'jsonwebtoken';
 
 //genrate access and refresh token and send it to user in cookies
         const generateAccessAndRefreshToken = async (userId)=>{
@@ -182,7 +183,53 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 })
 
+const refreshAccessToken = asyncHandler(async (req, res) => {
+    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
+    if(!incomingRefreshToken){
+        throw new apiError(401, "Unauthorize request")
+    }
+
+    try {
+        const decodedToken = jwt.verify(incomingRefreshToken,
+            process.env.REFRESH_TOKEN_SECRET
+        )
+    
+        const user = await User.findById(decodedToken?._id);
+        if(!user){
+            throw new apiError(400, "Invalid refresh Token");
+        }
+    
+        if(incomingRefreshToken !== user?.refreshToken){
+            throw new apiError(401, "refresh Token is Expired or used");
+        }
+    
+        const options = {
+            httpOnly: true,
+            secure: true
+        }
+    
+        const {accessToken, newRefreshToken} = await generateAccessAndRefreshToken(user._id)
+    
+        return res
+        .status(200)
+        .cookie("refreshToken",newRefreshToken,options)
+        .cookie("accessToken", accessToken, options)
+        .json(
+            apiResponse(200,
+                {accessToken,
+                refreshToken: newRefreshToken},
+                "AccessToken Refreshed"
+            )
+        )
+    } catch (error) {
+        throw new apiError(401, error?.message || "Invalid refresh Token")
+    }
+
+})
+
 export { registerUser,
     loginUser,
     logoutUser,
+    refreshAccessToken,
+    
  };
