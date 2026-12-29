@@ -227,11 +227,43 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
 })
 
+const changeCurrentPassword = asyncHnadler(async (req, res) => {
+        const {oldPassword, newPassword, confirmPassword} = req.body
+        const user = await User.findById(req.user?._id)
+
+        if(newPassword !== confirmPassword){
+            throw new apiError(403, "New password or confirm password are not same")
+        }
+
+        if(!user){
+            throw new apiError(402, "Page not found first login to your account")
+        }
+
+        const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+
+        if(!isPasswordCorrect){
+            throw new apiError(401, "Invalid Old Password")
+        }
+
+        user.password = newPassword
+        await user.save({validateBeforeSave: faalse})
+
+        return res
+        .status(200)
+        .json(
+            200,
+            {},
+            "Password is changed"
+        )
+
+})
+
 
 
 export { registerUser,
     loginUser,
     logoutUser,
     refreshAccessToken,
-
+    changeCurrentPassword,
+    
  };
