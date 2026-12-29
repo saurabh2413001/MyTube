@@ -258,6 +258,44 @@ const changeCurrentPassword = asyncHnadler(async (req, res) => {
 
 })
 
+const getCurrentUser = asyncHandler(async (req, res) => {
+        return res.
+        status(200)
+        .json(
+            200,
+            req.user,
+            "Current User fetch successfuly"
+        )
+})
+
+const updateAccountDetails = asyncHandler(async (req, res) => {
+    const {fullName, email} = req.body
+
+    if(!fullName && !email){
+        throw new apiError(401, "All fields are required")
+    }
+
+    const user = User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {fullName,
+                email: email
+            }
+        },
+        {new: true}
+    ).select("-password")
+
+    return res
+    status(200)
+    .json(
+        new apiResponse(
+            200,
+            user,
+            "Account details are updated"
+        )
+    )
+})
+
 
 
 export { registerUser,
@@ -265,5 +303,7 @@ export { registerUser,
     logoutUser,
     refreshAccessToken,
     changeCurrentPassword,
+    getCurrentUser,
+    updateAccountDetails,
     
  };
