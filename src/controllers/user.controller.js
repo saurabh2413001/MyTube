@@ -375,5 +375,6 @@ export { registerUser,
     getCurrentUser,
     updateAccountDetails,
     updateAvatar,
-
+    updatCoverImage,
+    
  };
