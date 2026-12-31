@@ -357,7 +357,81 @@ const updatCoverImage = asyncHandler(async (req, res) => {
 
 })
 
+const getUserChannelProfile = asyncHandler(async (req, res) => {
+        const {username} = req.params
 
+        if(!username){
+            throw new apiError(401, "Username is missing")
+        }
+
+        // User.find({username})
+        //aggregate pipeline
+        const channel = await User.aggregate([
+            {
+                $match: {
+                    username: username.trim().toLowerCase()
+                }
+            },
+            {
+                $lookup: {
+                    from: "subscriptions",
+                    localField: "_id",
+                    foreignField: "subscribers"
+                }
+            },
+            {
+                $lookup: {
+                    from: "subcriptions",
+                    localField: "_id",
+                    foreignField: "subscribedTo"
+                }
+            },
+            {
+                $addFields: {
+                    subscribersCount: {
+                        $size: "$subscribers"
+                    },
+                    channelSubscribedToCount: {
+                        $size: "$subscribedTo"
+                    },
+                    isSubscribed: {
+                        $cond: {
+                            if: {$in: [req.user?._id,"subscribers,subscriber"]},
+                            then: true,
+                            else: false
+                        }
+                    }
+                }
+            },
+            {
+                $project: {
+                    fullName: 1,
+                    email: 1,
+                    subscriberCount: 1,
+                    channelSubscribedToCount: 1,
+                    username: 1,
+                    isSubscribed: 1,
+                    avatar: 1,
+                    coverImage: 1,
+
+                }
+            }
+        ])
+
+    if(!channel?.length){
+        throw new apiError(400, "Channel is not exist")
+    }
+
+    return res
+    .status(200)
+    .json(
+        new apiResponse(
+            200,
+            channel[0],
+            "Channel fetch successfully"
+        )
+    )
+})
 
 export { registerUser,
     loginUser,
@@ -368,5 +442,6 @@ export { registerUser,
     updateAccountDetails,
     updateAvatar,
     updatCoverImage,
-    
+    getUserChannelProfile,
+
  };
