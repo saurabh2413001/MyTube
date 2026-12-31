@@ -494,5 +494,6 @@ export { registerUser,
     updateAvatar,
     updatCoverImage,
     getUserChannelProfile,
-    getWatchHistory
+    getWatchHistory,
+    
  };
