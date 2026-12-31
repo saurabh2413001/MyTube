@@ -172,7 +172,7 @@ const logoutUser = asyncHandler(async (req, res) => {
     return res
     .status(200)
     .clearCookie("accessToken", options)
-    .clearCookie("refresshToken", options)
+    .clearCookie("refreshToken", options)
     .json(
         new apiResponse(
             200,
@@ -208,14 +208,14 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
             secure: true
         }
     
-        const {accessToken, newRefreshToken} = await generateAccessAndRefreshToken(user._id)
+        const {accessToken, refreshToken: newRefreshToken} = await generateAccessAndRefreshToken(user._id)
     
         return res
         .status(200)
         .cookie("refreshToken",newRefreshToken,options)
         .cookie("accessToken", accessToken, options)
         .json(
-            apiResponse(200,
+            new apiResponse(200,
                 {accessToken,
                 refreshToken: newRefreshToken},
                 "AccessToken Refreshed"
@@ -227,7 +227,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
 })
 
-const changeCurrentPassword = asyncHnadler(async (req, res) => {
+const changeCurrentPassword = asyncHandler(async (req, res) => {
         const {oldPassword, newPassword, confirmPassword} = req.body
         const user = await User.findById(req.user?._id)
 
@@ -246,26 +246,18 @@ const changeCurrentPassword = asyncHnadler(async (req, res) => {
         }
 
         user.password = newPassword
-        await user.save({validateBeforeSave: faalse})
+        await user.save({validateBeforeSave: false})
 
         return res
         .status(200)
-        .json(
-            200,
-            {},
-            "Password is changed"
-        )
+        .json(new apiResponse(200, {}, "Password is changed"))
 
 })
 
 const getCurrentUser = asyncHandler(async (req, res) => {
         return res.
         status(200)
-        .json(
-            200,
-            req.user,
-            "Current User fetch successfuly"
-        )
+        .json(new apiResponse(200, req.user, "Current user fetched"))
 })
 
 const updateAccountDetails = asyncHandler(async (req, res) => {
@@ -275,7 +267,7 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
         throw new apiError(401, "All fields are required")
     }
 
-    const user = User.findByIdAndUpdate(
+    const user = await User.findByIdAndUpdate(
         req.user?._id,
         {
             $set: {fullName,
@@ -283,10 +275,10 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
             }
         },
         {new: true}
-    ).select("-password")
+    ).select("-password -refreshToken")
 
     return res
-    status(200)
+    .status(200)
     .json(
         new apiResponse(
             200,
@@ -309,7 +301,7 @@ const updateAvatar = asyncHandler(async (req, res) => {
         throw new apiError(400, "Avatar file is missing")
     }
 
-    const uaer = await User.findByIdAndUpdate(
+    const user = await User.findByIdAndUpdate(
         req.user?._id,
         {
             $set: {
@@ -317,10 +309,10 @@ const updateAvatar = asyncHandler(async (req, res) => {
             }
         },
         {new: true}
-    ).select("-password")
+    ).select("-password -refreshToken")
 
     return res
-    status(200)
+    .status(200)
     .json(
         new apiResponse(
             200,
