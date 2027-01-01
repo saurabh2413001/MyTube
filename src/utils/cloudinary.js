@@ -38,3 +38,13 @@ import fs from 'fs';
 };
 
  export {uploadOnClodinary}
+
+export const deleteFromCloudinary = async (url, resourceType = "image") => {
+    const publicId = url?.match(/\/upload\/(?:v\d+\/)?(.+)\.\w+$/)?.[1];
+    if (!publicId) return;
+    try {
+        await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+    } catch (error) {
+        console.error("Cloudinary delete failed:", error.message);
+    }
+};
